@@ -1,21 +1,21 @@
 'use client';
 import { useState, useEffect } from 'react';
+import { usePathname } from 'next/navigation';
 import dynamic from 'next/dynamic';
 
 // ── Tier 1: load immediately (critical UX) ────────────────────────────────
 const SmoothScroll = dynamic(() => import('./SmoothScroll'), { ssr: false });
 const CustomCursor = dynamic(() => import('./CustomCursor'),  { ssr: false });
 
-// ── Tier 2: load after first interaction / 1.5s delay (non-critical) ──────
-const MotionBackground = dynamic(() => import('./MotionBackground'), { ssr: false });
-
-// ── Tier 3: load after 4s — chatbot not needed on first view ──────────────
+// ── Tier 2: load after 3s — chatbot not needed on first view ──────────────
 const AIChatbot = dynamic(() => import('./AIChatbot'), { ssr: false });
 
 export default function ClientWidgets() {
-  const [showBackground, setShowBackground]   = useState(false);
-  const [showChatbot,    setShowChatbot]       = useState(false);
-  const [isLargeScreen,  setIsLargeScreen]     = useState(false);
+  const pathname = usePathname();
+  const isAdminRoute = pathname?.startsWith('/admin');
+  const isAuthRoute = pathname?.startsWith('/auth');
+
+  const [showChatbot, setShowChatbot] = useState(false);
 
   useEffect(() => {
     // Unregister legacy service workers
@@ -25,35 +25,25 @@ export default function ClientWidgets() {
       }).catch(() => {});
     }
 
-    // Screen size check
-    const checkScreen = () => setIsLargeScreen(window.innerWidth >= 1024);
-    checkScreen();
-    window.addEventListener('resize', checkScreen, { passive: true });
+    if (isAdminRoute || isAuthRoute) return;
 
-    // Tier 2: MotionBackground after 1.5s — lets JS parse & hydrate first
-    const bgTimer = setTimeout(() => setShowBackground(true), 1500);
-
-    // Tier 3: AIChatbot after 4s — rarely needed on first visit
-    const chatTimer = setTimeout(() => setShowChatbot(true), 4000);
+    // Tier 2: AIChatbot shortly after initial mount so it's ready right away
+    const chatTimer = setTimeout(() => setShowChatbot(true), 800);
 
     return () => {
-      window.removeEventListener('resize', checkScreen);
-      clearTimeout(bgTimer);
       clearTimeout(chatTimer);
     };
-  }, []);
+  }, [isAdminRoute, isAuthRoute]);
+
+  // Keep /admin lightweight and responsive with native scrolling and cursor
+  if (isAdminRoute) return null;
 
   return (
     <>
-      {/* Always loaded — scroll & cursor are core UX */}
-      <SmoothScroll />
+      {!isAuthRoute && <SmoothScroll />}
       <CustomCursor />
 
-      {/* Deferred — heavy canvas, not needed for first paint */}
-      {showBackground && <MotionBackground />}
-
-      {/* Very deferred — chatbot is below fold and rarely used immediately */}
-      {showChatbot && <AIChatbot />}
+      {!isAuthRoute && showChatbot && <AIChatbot />}
     </>
   );
 }

@@ -2,17 +2,26 @@
 import { useState, useEffect, useCallback } from 'react';
 import Preloader from './Preloader';
 
+// Track across SPA route changes so returning from /admin or /auth doesn't re-lock scroll
+let hasPreloadedInSession = false;
+
 export default function HomeClientWrapper({ children }) {
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!hasPreloadedInSession);
 
   useEffect(() => {
+    if (hasPreloadedInSession) return;
     // Sync with new preloader: 10ms start + 45ms×8 letters + 60ms hold + 130ms fade ≈ 560ms
-    // Add a small safety buffer → 600ms hard cutoff
-    const timer = setTimeout(() => setLoading(false), 600);
+    const timer = setTimeout(() => {
+      hasPreloadedInSession = true;
+      setLoading(false);
+    }, 600);
     return () => clearTimeout(timer);
   }, []);
 
-  const handleComplete = useCallback(() => setLoading(false), []);
+  const handleComplete = useCallback(() => {
+    hasPreloadedInSession = true;
+    setLoading(false);
+  }, []);
 
   return (
     <>

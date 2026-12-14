@@ -18,14 +18,14 @@ export async function GET(req) {
 
   try {
     await connectDB();
-    const dbUser = await User.findById(payload.id);
+    const dbUser = await User.findById(payload.id).select('email name isAdmin').lean();
     if (!dbUser) {
       return NextResponse.json({ success: false, user: null });
     }
     return NextResponse.json({
       success: true,
       user: {
-        id: dbUser._id,
+        id: dbUser._id.toString(),
         email: dbUser.email,
         name: dbUser.name,
         isAdmin: dbUser.isAdmin

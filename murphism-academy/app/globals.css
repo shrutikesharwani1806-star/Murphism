@@ -42,7 +42,7 @@ body, #__next, [data-reactroot] {
   max-width: 100% !important;
   width: 100% !important;
   overflow-x: clip;
-  background: transparent !important;
+  background: #050505 !important;
   scrollbar-width: thin;
   scrollbar-color: var(--gold-primary) #050505;
   /* Smooth momentum scrolling on iOS */
@@ -91,7 +91,7 @@ h6, .h6 {
   line-height: 1.4;
 }
 body {
-  background: transparent !important; /* Transparent so fixed MotionBackground canvas shows through */
+  background: #050505 !important;
   color: var(--white-warm);
   font-family: var(--font-outfit), sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -105,9 +105,7 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-track {
-  background: rgba(5, 5, 5, 0.45) !important;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(5, 5, 5, 0.75) !important;
   border-left: 1px solid rgba(201, 162, 39, 0.08);
 }
 ::-webkit-scrollbar-thumb {
@@ -404,15 +402,7 @@ html.lenis, html.lenis body {
 
 /* Custom Cursor Hide */
 body.custom-cursor-active,
-body.custom-cursor-active *,
-body.custom-cursor-active *::before,
-body.custom-cursor-active *::after,
-body.custom-cursor-active html,
-body.custom-cursor-active body,
-body.custom-cursor-active [role="dialog"],
-body.custom-cursor-active [role="dialog"] *,
-body.custom-cursor-active [data-overlay],
-body.custom-cursor-active [data-overlay] * {
+body.custom-cursor-active * {
   cursor: none !important;
 }
 

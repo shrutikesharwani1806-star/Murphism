@@ -15,7 +15,7 @@ export default function SupportPage() {
       title: "Admissions Desk",
       description: "Need help choosing the right course or checking application status?",
       actionText: "Call Admissions",
-      actionHref: "tel:+917000000000" // Placeholder phone, user can update
+      actionHref: "tel:+919243295539"
     },
     {
       icon: <Mail className="w-5 h-5 text-[#c9a227]" />,

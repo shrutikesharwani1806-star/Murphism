@@ -20,8 +20,10 @@ export async function GET(request) {
     }
 
     await connectDB();
-    const enrollments = await Enrollment.find({}).sort({ createdAt: -1 });
-    const contacts = await Contact.find({}).sort({ createdAt: -1 });
+    const [enrollments, contacts] = await Promise.all([
+      Enrollment.find({}).sort({ createdAt: -1 }).lean(),
+      Contact.find({}).sort({ createdAt: -1 }).lean(),
+    ]);
     
     return Response.json({
       success: true,

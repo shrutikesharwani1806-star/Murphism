@@ -17,7 +17,7 @@ export async function GET(request) {
     }
 
     await connectDB();
-    const users = await User.find({}, '-password').sort({ createdAt: -1 });
+    const users = await User.find({}, '-password').sort({ createdAt: -1 }).lean();
 
     return Response.json({ success: true, users });
   } catch (error) {

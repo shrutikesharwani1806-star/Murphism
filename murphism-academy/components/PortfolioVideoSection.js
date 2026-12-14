@@ -213,7 +213,7 @@ export default function PortfolioVideoSection() {
                   loop
                   muted
                   playsInline
-                  preload="auto"
+                  preload="metadata"
                 />
               </div>
             </div>

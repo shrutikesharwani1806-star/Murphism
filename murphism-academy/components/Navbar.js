@@ -14,9 +14,20 @@ export default function Navbar() {
   const [mobileHomeOpen, setMobileHomeOpen] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 50);
+    let lastScrolled = false;
+    const onScroll = () => {
+      const next = window.scrollY > 50;
+      if (next !== lastScrolled) {
+        lastScrolled = next;
+        setScrolled(next);
+      }
+    };
+    const raf = requestAnimationFrame(onScroll);
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', onScroll);
+    };
   }, []);
 
   // Fetch current user session
@@ -85,9 +96,7 @@ export default function Navbar() {
       style={
         scrolled
           ? {
-              background: 'rgba(5,5,5,0.85)',
-              backdropFilter: 'blur(20px)',
-              WebkitBackdropFilter: 'blur(20px)',
+              background: 'rgba(5,5,5,0.95)',
               borderBottom: '1px solid rgba(201,162,39,0.1)',
             }
           : { background: 'transparent' }
@@ -105,7 +114,7 @@ export default function Navbar() {
               className="flex items-center gap-0.5 md:gap-1 group w-fit relative py-1 px-1"
             >
               <div
-                className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[120%] h-[120%] rounded-full opacity-20 blur-xl pointer-events-none transition-all duration-500 group-hover:opacity-40 group-hover:scale-105"
+                className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[120%] h-[120%] rounded-full opacity-25 pointer-events-none transition-all duration-500 group-hover:opacity-45 group-hover:scale-105"
                 style={{
                   background: 'radial-gradient(circle, rgba(190,82,50,0.2) 0%, rgba(255,210,160,0.08) 60%, transparent 100%)'
                 }}
@@ -117,7 +126,6 @@ export default function Navbar() {
                 height={80}
                 priority
                 className="h-9 md:h-12 w-auto object-contain transition-all duration-300 relative z-10 -ml-2 -mr-0.5 md:-ml-3 md:-mr-1"
-                style={{ mixBlendMode: 'screen' }}
               />
               <div className="h-9 md:h-11 w-px bg-gradient-to-b from-[#be5232]/20 via-[#be5232]/75 to-[#be5232]/20 self-center relative z-10 mx-0.5 md:mx-1" />
               <Image
@@ -127,7 +135,7 @@ export default function Navbar() {
                 height={60}
                 priority
                 className="h-9 md:h-11 w-auto object-contain transition-all duration-300 relative z-10 -ml-3 -mr-3 md:-ml-4 md:-mr-4"
-                style={{ filter: 'brightness(1.9) contrast(1.15) drop-shadow(0 0 6px rgba(232, 191, 90, 0.25))' }}
+                style={{ filter: 'brightness(1.9) contrast(1.15)' }}
               />
             </Link>
           </div>
@@ -321,8 +329,7 @@ export default function Navbar() {
           <div
             className="rounded-xl px-5 py-5 flex flex-col gap-4"
             style={{
-              background: 'rgba(10, 8, 12, 0.95)',
-              backdropFilter: 'blur(20px)',
+              background: 'rgba(10, 8, 12, 0.98)',
               border: '1px solid rgba(168,85,247,0.15)',
             }}
           >

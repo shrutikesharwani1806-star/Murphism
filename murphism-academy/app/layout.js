@@ -94,7 +94,7 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`scroll-smooth ${outfit.variable} ${spaceGrotesk.variable} ${playfairDisplay.variable} ${clashDisplay.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${outfit.variable} ${spaceGrotesk.variable} ${playfairDisplay.variable} ${clashDisplay.variable}`} suppressHydrationWarning>
       <head>
         <link rel="preload" href="/3d-computer.webp" as="image" type="image/webp" fetchPriority="high" />
         <link rel="icon" href="/logo.png" type="image/png" />

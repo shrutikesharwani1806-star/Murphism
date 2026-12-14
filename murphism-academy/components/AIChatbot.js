@@ -25,7 +25,7 @@ export default function AIChatbot() {
 
   useEffect(() => {
     if (chatEndRef.current) {
-      chatEndRef.current.scrollIntoView({ behavior: 'smooth' });
+      chatEndRef.current.scrollIntoView({ behavior: 'auto' });
     }
   }, [messages, loading]);
 
@@ -70,7 +70,8 @@ export default function AIChatbot() {
       {/* Floating Chat Button */}
       <motion.button
         onClick={() => setIsOpen(!isOpen)}
-        className="fixed bottom-6 right-6 z-50 w-14 h-14 rounded-full flex items-center justify-center cursor-pointer shadow-[0_10px_30px_rgba(201,162,39,0.3)] transition-all duration-300"
+        aria-label={isOpen ? 'Close Murphi AI Chat' : 'Open Murphi AI Chat'}
+        className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-[150] w-13 h-13 sm:w-14 sm:h-14 rounded-full flex items-center justify-center cursor-pointer shadow-[0_10px_30px_rgba(201,162,39,0.3)] transition-all duration-300"
         style={{
           background: 'linear-gradient(135deg, #c9a227 0%, #e8bf5a 100%)',
           border: '1px solid rgba(255, 255, 255, 0.2)',
@@ -116,34 +117,36 @@ export default function AIChatbot() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 100, scale: 0.95 }}
             transition={{ type: 'spring', stiffness: 260, damping: 25 }}
-            className="fixed bottom-20 right-4 left-4 sm:left-auto sm:right-6 sm:bottom-24 z-50 w-auto sm:w-[400px] h-[70vh] sm:h-[550px] rounded-3xl flex flex-col overflow-hidden border border-[rgba(201,162,39,0.18)] shadow-[0_25px_70px_rgba(0,0,0,0.85)]"
-          style={{
+            className="fixed bottom-20 right-3 left-3 sm:left-auto sm:right-6 sm:bottom-24 z-[150] w-auto sm:w-[390px] max-w-[calc(100vw-1.5rem)] h-[min(70dvh,550px)] max-h-[calc(100dvh-6.25rem)] sm:max-h-[calc(100dvh-7.5rem)] rounded-3xl flex flex-col overflow-hidden border border-[rgba(201,162,39,0.18)] shadow-[0_25px_70px_rgba(0,0,0,0.85)]"
+            style={{
               background: 'radial-gradient(circle at top right, #0d0c09 0%, #050507 100%)',
             }}
           >
             {/* Header */}
-            <div className="p-5 border-b border-[rgba(201,162,39,0.08)] flex items-center justify-between bg-gradient-to-r from-[rgba(201,162,39,0.06)] to-transparent">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-[#c9a227]/8 border border-[#c9a227]/25 flex items-center justify-center">
+            <div className="shrink-0 p-4 sm:p-5 border-b border-[rgba(201,162,39,0.08)] flex items-center justify-between bg-gradient-to-r from-[rgba(201,162,39,0.06)] to-transparent">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-full bg-[#c9a227]/8 border border-[#c9a227]/25 flex items-center justify-center">
                   <Sparkles size={18} className="text-[#e8bf5a]" />
                 </div>
-                <div>
-                  <h4 className="text-white text-sm font-bold tracking-wide font-sans">Murphi AI</h4>
+                <div className="min-w-0">
+                  <h4 className="text-white text-sm font-bold tracking-wide font-sans truncate">Murphi AI</h4>
                   <p className="text-[9px] text-[#22c55e] font-semibold flex items-center gap-1 font-mono tracking-widest">
                     <span className="w-1.5 h-1.5 rounded-full bg-[#22c55e] animate-pulse" /> ONLINE
                   </p>
                 </div>
               </div>
               <button 
+                type="button"
+                aria-label="Close chat"
                 onClick={() => setIsOpen(false)}
-                className="w-8 h-8 rounded-full border border-white/5 hover:bg-white/5 flex items-center justify-center text-[#b8b099] hover:text-white transition-all duration-300"
+                className="w-8 h-8 shrink-0 rounded-full border border-white/5 hover:bg-white/5 flex items-center justify-center text-[#b8b099] hover:text-white transition-all duration-300 cursor-pointer"
               >
                 <X size={16} />
               </button>
             </div>
 
             {/* Messages Body */}
-            <div data-lenis-prevent className="flex-1 overflow-y-auto p-5 space-y-4 select-text">
+            <div data-lenis-prevent className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-5 space-y-4 select-text">
               {messages.map((msg, i) => (
                 <div
                   key={i}
@@ -188,14 +191,15 @@ export default function AIChatbot() {
 
             {/* Classy Horizontal Suggestion Pills (Visible on launch) */}
             {messages.length === 1 && !loading && (
-              <div className="px-5 pb-4">
+              <div className="shrink-0 px-4 sm:px-5 pb-3 sm:pb-4">
                 <p className="text-[10px] text-[#8c8476] uppercase tracking-widest mb-2 font-semibold">Suggested:</p>
-                <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-thin scrollbar-thumb-white/10 hover:scrollbar-thumb-white/20 scrollbar-none" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
+                <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
                   {SUGGESTIONS.map((s) => (
                     <button
                       key={s}
+                      type="button"
                       onClick={() => handleSend(s)}
-                      className="whitespace-nowrap text-left text-[11px] text-[#e8bf5a] hover:text-white bg-[#c9a227]/5 hover:bg-[#c9a227]/12 border border-[#c9a227]/20 hover:border-[#c9a227]/40 px-3 py-2 rounded-xl transition-all duration-300 flex-shrink-0"
+                      className="whitespace-nowrap text-left text-[11px] text-[#e8bf5a] hover:text-white bg-[#c9a227]/5 hover:bg-[#c9a227]/12 border border-[#c9a227]/20 hover:border-[#c9a227]/40 px-3 py-2 rounded-xl transition-all duration-300 flex-shrink-0 cursor-pointer"
                     >
                       {s}
                     </button>
@@ -205,13 +209,13 @@ export default function AIChatbot() {
             )}
 
             {/* Input Bar */}
-            <div className="p-4 border-t border-[rgba(201,162,39,0.08)] bg-[#050507]">
+            <div className="shrink-0 p-3 sm:p-4 border-t border-[rgba(201,162,39,0.08)] bg-[#050507]">
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
                   handleSend();
                 }}
-                className="flex items-center gap-2"
+                className="flex items-center gap-2 min-w-0"
               >
                 <input
                   type="text"
@@ -219,12 +223,13 @@ export default function AIChatbot() {
                   onChange={(e) => setInput(e.target.value)}
                   placeholder="Ask about courses, placements..."
                   disabled={loading}
-                  className="flex-1 bg-white/[0.03] border border-white/10 rounded-xl px-4 py-3 text-xs text-white placeholder-white/20 focus:outline-none focus:border-[#c9a227]/50 transition-all"
+                  className="flex-1 min-w-0 bg-white/[0.03] border border-white/10 rounded-xl px-3.5 sm:px-4 py-2.5 sm:py-3 text-xs text-white placeholder-white/20 focus:outline-none focus:border-[#c9a227]/50 transition-all"
                 />
                 <button
                   type="submit"
+                  aria-label="Send message"
                   disabled={loading || !input.trim()}
-                  className="w-10 h-10 rounded-xl flex items-center justify-center bg-[#c9a227] text-[#050507] hover:bg-[#e8bf5a] transition-all disabled:opacity-40 disabled:hover:bg-[#c9a227] cursor-pointer"
+                  className="w-10 h-10 shrink-0 rounded-xl flex items-center justify-center bg-[#c9a227] text-[#050507] hover:bg-[#e8bf5a] transition-all disabled:opacity-40 disabled:hover:bg-[#c9a227] cursor-pointer"
                 >
                   <Send size={15} />
                 </button>

@@ -86,39 +86,69 @@ export default function CertificateSection() {
   // Repeat the list 3 times to ensure seamless infinite looping
   const containerCerts = [...certs, ...certs, ...certs];
 
-  // Set initial scroll position to middle (1/3 of the scrollWidth) on mount
+  const oneThirdRef = useRef(0);
+  const isSectionVisible = useRef(false);
+
+  // Set initial scroll position to middle (1/3 of the scrollWidth) on mount and cache width
   useEffect(() => {
     const container = containerRef.current;
-    if (container) {
-      const timer = setTimeout(() => {
-        container.scrollLeft = container.scrollWidth / 3;
-      }, 50);
-      return () => clearTimeout(timer);
-    }
-  }, []);
+    if (!container) return;
 
-  // Smooth automatic scrolling loop
-  useEffect(() => {
-    let animationFrameId;
-    const scrollSpeed = 0.8; // Smooth automatic scroll speed
-
-    const scroll = () => {
-      const container = containerRef.current;
-      if (container && hoveredIndex === null && !isMouseDown) {
-        container.scrollLeft += scrollSpeed;
-      }
-      animationFrameId = requestAnimationFrame(scroll);
+    const updateMetrics = () => {
+      oneThirdRef.current = container.scrollWidth / 3;
     };
 
-    animationFrameId = requestAnimationFrame(scroll);
-    return () => cancelAnimationFrame(animationFrameId);
+    const timer = setTimeout(() => {
+      updateMetrics();
+      container.scrollLeft = oneThirdRef.current;
+    }, 50);
+
+    window.addEventListener('resize', updateMetrics, { passive: true });
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('resize', updateMetrics);
+    };
+  }, []);
+
+  // Smooth automatic scrolling loop (only active when section is visible in viewport)
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    let animationFrameId = null;
+    const scrollSpeed = 0.8;
+
+    const scroll = () => {
+      if (isSectionVisible.current && container && hoveredIndex === null && !isMouseDown) {
+        container.scrollLeft += scrollSpeed;
+        animationFrameId = requestAnimationFrame(scroll);
+      } else {
+        animationFrameId = null;
+      }
+    };
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isSectionVisible.current = entry.isIntersecting;
+        if (entry.isIntersecting && animationFrameId === null && hoveredIndex === null && !isMouseDown) {
+          animationFrameId = requestAnimationFrame(scroll);
+        }
+      },
+      { threshold: 0.05 }
+    );
+
+    observer.observe(container);
+    return () => {
+      observer.disconnect();
+      if (animationFrameId !== null) cancelAnimationFrame(animationFrameId);
+    };
   }, [hoveredIndex, isMouseDown]);
 
-  // Wrap around scroll handler for infinite loop (covers both auto-scroll, mouse drag, touch/trackpad)
+  // Wrap around scroll handler using cached width (avoids layout reflow per frame)
   const handleScroll = () => {
     const container = containerRef.current;
     if (!container) return;
-    const oneThird = container.scrollWidth / 3;
+    const oneThird = oneThirdRef.current || container.scrollWidth / 3;
     if (container.scrollLeft >= oneThird * 2) {
       container.scrollLeft -= oneThird;
     } else if (container.scrollLeft <= 0) {
@@ -157,7 +187,7 @@ export default function CertificateSection() {
     <section
       id="certificates"
       className="section-pad relative overflow-hidden"
-      style={{ background: 'rgba(5,5,8,0.45)', backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)' }}
+      style={{ background: 'rgba(5,5,8,0.9)' }}
     >
       <div
         className="absolute inset-0 pointer-events-none"

@@ -32,7 +32,6 @@ export default function LoginPage() {
           console.warn('LocalStorage write failed:', e);
         }
         router.push(data.user.isAdmin ? '/admin' : '/');
-        router.refresh();
       } else {
         setError(data.error);
       }
@@ -57,11 +56,11 @@ export default function LoginPage() {
         Back to Home
       </Link>
 
-      {/* Background glows */}
-      <div className="absolute top-1/3 left-1/3 w-[500px] h-[500px] rounded-full blur-[180px] pointer-events-none"
-        style={{ background: 'rgba(201,162,39,0.05)' }} />
-      <div className="absolute bottom-1/3 right-1/3 w-[400px] h-[400px] rounded-full blur-[160px] pointer-events-none"
-        style={{ background: 'rgba(124,58,237,0.04)' }} />
+      {/* Background glows (radial gradients — zero CSS blur filter cost) */}
+      <div className="absolute top-1/3 left-1/3 w-[500px] h-[500px] rounded-full pointer-events-none"
+        style={{ background: 'radial-gradient(circle, rgba(201,162,39,0.06) 0%, transparent 70%)' }} />
+      <div className="absolute bottom-1/3 right-1/3 w-[400px] h-[400px] rounded-full pointer-events-none"
+        style={{ background: 'radial-gradient(circle, rgba(124,58,237,0.05) 0%, transparent 70%)' }} />
 
       <motion.div
         initial={{ opacity: 0, y: 30 }}

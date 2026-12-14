@@ -55,21 +55,9 @@ export default function FAQSection() {
     window.addEventListener('hashchange', checkHash);
     window.addEventListener('popstate', checkHash);
 
-    // Poll for hash changes since Next.js client-side routing does not always fire native hashchange events
-    let lastHash = typeof window !== 'undefined' ? window.location.hash : '';
-    const interval = setInterval(() => {
-      if (typeof window !== 'undefined') {
-        if (window.location.hash !== lastHash) {
-          lastHash = window.location.hash;
-          checkHash();
-        }
-      }
-    }, 200);
-
     return () => {
       window.removeEventListener('hashchange', checkHash);
       window.removeEventListener('popstate', checkHash);
-      clearInterval(interval);
     };
   }, []);
 
@@ -78,10 +66,10 @@ export default function FAQSection() {
   };
 
   return (
-    <section id="faq" className="section-pad px-4 relative overflow-hidden" style={{ background: 'rgba(5,5,5,0.45)', backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)' }}>
+    <section id="faq" className="section-pad px-4 relative overflow-hidden" style={{ background: 'rgba(5,5,5,0.92)' }}>
       {/* Background Decorative Warm Gold Glow */}
       <div 
-        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full blur-[150px] opacity-[0.06] pointer-events-none"
+        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full opacity-[0.08] pointer-events-none"
         style={{
           background: 'radial-gradient(circle, #c9a227 0%, transparent 70%)',
         }}

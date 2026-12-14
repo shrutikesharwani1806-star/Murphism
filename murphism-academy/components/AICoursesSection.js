@@ -79,9 +79,7 @@ export default function AICoursesSection() {
       className="relative w-full"
       style={{
         height: isMobile ? 'auto' : '120vh',
-        background: 'rgba(5,5,5,0.45)',
-        backdropFilter: 'blur(20px)',
-        WebkitBackdropFilter: 'blur(20px)',
+        background: 'rgba(5,5,5,0.92)',
         overflow: 'visible',
       }}
     >
@@ -89,7 +87,10 @@ export default function AICoursesSection() {
         // Mobile & Tablet: Standard vertical layout with horizontal scrolling card row
         <div className="w-full flex flex-col py-10 px-6 gap-6 relative">
           {/* Glow backdrop */}
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] h-[300px] rounded-full bg-[#c9a227]/3 blur-[80px] pointer-events-none" />
+          <div
+            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] h-[300px] rounded-full pointer-events-none"
+            style={{ background: 'radial-gradient(circle, rgba(201,162,39,0.05) 0%, transparent 70%)' }}
+          />
 
           {/* Section Header */}
           <div className="w-full flex flex-col items-center text-center relative z-10">
@@ -211,7 +212,10 @@ export default function AICoursesSection() {
         // Desktop / Laptop: Horizontal scroll-linked tracking layout
         <div className="sticky top-0 left-0 w-full h-screen overflow-hidden flex flex-col justify-between py-6 md:py-10">
           {/* Glow backdrop */}
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full bg-[#c9a227]/3 blur-[120px] pointer-events-none" />
+          <div
+            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full pointer-events-none"
+            style={{ background: 'radial-gradient(circle, rgba(201,162,39,0.05) 0%, transparent 70%)' }}
+          />
 
           {/* Section Header */}
           <div className="w-full flex flex-col items-center text-center px-6 relative z-10">

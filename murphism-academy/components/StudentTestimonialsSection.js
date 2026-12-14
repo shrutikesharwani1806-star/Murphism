@@ -522,7 +522,7 @@ export default function StudentTestimonialsSection() {
       ref={sectionRef}
       id="student-testimonials"
       className="section-pad relative overflow-hidden"
-      style={{ background: 'rgba(5,5,5,0.55)', backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)' }}
+      style={{ background: 'rgba(5,5,5,0.92)' }}
     >
       {/* Top gold line */}
       <div

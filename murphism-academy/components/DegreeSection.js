@@ -9,14 +9,13 @@ export default function DegreeSection() {
     <section 
       id="degree" 
       className="section-pad relative" 
-      style={{ background: 'rgba(10,9,7,0.45)', backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)' }}
+      style={{ background: 'rgba(10,9,7,0.92)' }}
     >
       {/* Subtle background glow */}
       <div 
         className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full pointer-events-none"
         style={{
-          background: 'radial-gradient(circle, rgba(201,162,39,0.04) 0%, transparent 70%)',
-          filter: 'blur(50px)',
+          background: 'radial-gradient(circle, rgba(201,162,39,0.05) 0%, transparent 70%)',
         }}
       />
 

@@ -2,6 +2,11 @@
 import Link from 'next/link';
 
 const SocialIcons = {
+  Facebook: () => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="w-[18px] h-[18px]">
+      <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>
+    </svg>
+  ),
   Instagram: () => (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="w-[18px] h-[18px]">
       <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
@@ -35,6 +40,7 @@ const SocialIcons = {
 };
 
 const socials = [
+  { Icon: SocialIcons.Facebook,  href: 'https://www.facebook.com/share/1FrFPkish1/', label: 'Facebook' },
   { Icon: SocialIcons.Instagram, href: '#', label: 'Instagram' },
   { Icon: SocialIcons.LinkedIn,  href: '#', label: 'LinkedIn' },
   { Icon: SocialIcons.Discord,   href: '#', label: 'Discord' },
@@ -102,6 +108,8 @@ export default function Footer() {
                   key={s.label}
                   href={s.href}
                   aria-label={s.label}
+                  target={s.href !== '#' ? '_blank' : undefined}
+                  rel={s.href !== '#' ? 'noopener noreferrer' : undefined}
                   className="text-white opacity-85 hover:opacity-100 transition-opacity duration-300"
                 >
                   <s.Icon />
@@ -198,7 +206,16 @@ export default function Footer() {
                 Online / Offline Classes
               </li>
               <li className="text-[#8c8c8c] text-[13px] leading-relaxed font-normal">
-                Location: Indore
+                Phone:{' '}
+                <a
+                  href="tel:+919243295539"
+                  className="text-white/90 hover:text-[#e8bf5a] transition-colors duration-300"
+                >
+                  +91 9243295539
+                </a>
+              </li>
+              <li className="text-[#8c8c8c] text-[13px] leading-relaxed font-normal">
+                Location: Murphism, 201, Second Floor, Vibrant Tower, Near Geeta Bhawan Square, Indore
               </li>
             </ul>
           </div>

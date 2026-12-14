@@ -37,13 +37,27 @@ const benefits = [
 
 // Spread positions: start all at center (0), fan out left/right on scroll
 // 4 cards: -3, -1, +1, +3 units from center
-const SPREAD_X   = [-480, -160, 160, 480]; // px — final spread
+const SPREAD_X   = [-430, -144, 144, 430]; // px — fits inside 1232px xl container without clipping
 const SPREAD_ROT = [-6,   -2,   2,   6  ]; // deg — gentle tilt
 
 export default function ForeignExposure() {
   const sectionRef = useRef(null);
+  const scrollWrapRef = useRef(null);
   const isInView   = useInView(sectionRef, { once: true, margin: '-40px' });
   const [spread, setSpread] = useState(false);
+
+  useEffect(() => {
+    const el = scrollWrapRef.current;
+    if (!el) return;
+    const centerScroll = () => {
+      if (el.scrollWidth > el.clientWidth) {
+        el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2;
+      }
+    };
+    centerScroll();
+    window.addEventListener('resize', centerScroll, { passive: true });
+    return () => window.removeEventListener('resize', centerScroll);
+  }, []);
 
   useEffect(() => {
     if (isInView) {
@@ -58,7 +72,7 @@ export default function ForeignExposure() {
       ref={sectionRef}
       id="foreign-exposure"
       className="section-pad relative overflow-hidden"
-      style={{ background: 'rgba(10,9,7,0.45)', backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)' }}
+      style={{ background: 'rgba(10,9,7,0.92)' }}
     >
       <div
         className="absolute inset-0 pointer-events-none"
@@ -89,10 +103,15 @@ export default function ForeignExposure() {
           </p>
         </motion.div>
 
-        {/* ── DESKTOP: Bend from center → fan left & right ── */}
-        <div className="hidden md:block relative" style={{ height: '320px', marginBottom: '2rem' }}>
-          <div className="absolute inset-0 flex items-center justify-center">
-            {benefits.map((benefit, i) => {
+        {/* ── DESKTOP & TABLET: Horizontal scroll wrapper on tablet so all 4 fanned cards are reachable ── */}
+        <div
+          ref={scrollWrapRef}
+          data-lenis-prevent
+          className="hidden md:block w-full overflow-x-auto pb-4 mb-6 foreign-exposure-scroll"
+        >
+          <div className="relative mx-auto min-w-[1250px] xl:min-w-0" style={{ height: '360px' }}>
+            <div className="absolute inset-0 flex items-center justify-center">
+              {benefits.map((benefit, i) => {
               const Icon = benefit.icon;
               // Deck stacked at center: subtle offsets so you can see it's a stack
               const deckX   = (i - 1.5) * 10;
@@ -190,9 +209,20 @@ export default function ForeignExposure() {
                   </div>
                 </motion.div>
               );
-            })}
+              })}
+            </div>
           </div>
         </div>
+
+        <style jsx>{`
+          .foreign-exposure-scroll {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+          }
+          .foreign-exposure-scroll::-webkit-scrollbar {
+            display: none;
+          }
+        `}</style>
 
         {/* ── MOBILE: vertical stagger ── */}
         <div className="flex flex-col gap-4 md:hidden mb-10">

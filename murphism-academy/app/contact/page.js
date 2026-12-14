@@ -37,8 +37,9 @@ export default function ContactPage() {
   };
 
   const contactDetails = [
+    { icon: <Phone className="w-[2.2vh] h-[2.2vh]" />, label: 'Call Us', value: '+91 9243295539', href: 'tel:+919243295539', color: '#c9a227' },
     { icon: <Mail className="w-[2.2vh] h-[2.2vh]" />, label: 'Email Us', value: 'info@murphism.com', href: 'mailto:info@murphism.com', color: '#ff0000' },
-    { icon: <MapPin className="w-[2.2vh] h-[2.2vh]" />, label: 'Visit Us', value: 'India — Murphism Academy', href: '#', color: '#06b6d4' },
+    { icon: <MapPin className="w-[2.2vh] h-[2.2vh]" />, label: 'Visit Us', value: 'Murphism, 201, Second Floor, Vibrant Tower, Near Geeta Bhawan Square, Indore', href: null, color: '#06b6d4' },
     { icon: <Clock className="w-[2.2vh] h-[2.2vh]" />, label: 'Response Time', value: 'Within 24 hours', href: null, color: '#10b981' },
   ];
 

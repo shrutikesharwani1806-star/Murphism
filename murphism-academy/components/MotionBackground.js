@@ -122,6 +122,11 @@ export default function MotionBackground() {
     let angleY = 0;
 
     const render = () => {
+      if (document.hidden) {
+        animationFrameId = null;
+        return;
+      }
+
       ctx.fillStyle = '#050505';
       ctx.fillRect(0, 0, width, height);
 
@@ -195,12 +200,22 @@ export default function MotionBackground() {
       animationFrameId = requestAnimationFrame(render);
     };
 
+    const handleVisibilityChange = () => {
+      if (!document.hidden && animationFrameId === null) {
+        animationFrameId = requestAnimationFrame(render);
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
     render();
 
     return () => {
       window.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('resize', handleResize);
-      cancelAnimationFrame(animationFrameId);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      if (animationFrameId !== null) {
+        cancelAnimationFrame(animationFrameId);
+      }
     };
   }, [mounted, isMobile]);
 
@@ -214,7 +229,7 @@ export default function MotionBackground() {
       {!isMobile && (
         <div 
           ref={spotlightRef}
-          className="absolute w-[520px] h-[520px] rounded-full pointer-events-none mix-blend-screen"
+          className="absolute w-[520px] h-[520px] rounded-full pointer-events-none"
           style={{
             background: 'radial-gradient(circle, rgba(201, 162, 39, 0.08) 0%, rgba(201, 162, 39, 0.02) 50%, transparent 100%)',
             top: 0,
@@ -233,14 +248,15 @@ export default function MotionBackground() {
         />
       )}
 
-      {/* Subtle moving radial glow 1 (Gold) */}
+      {/* Subtle moving radial glow 1 (Gold) — soft gradient avoids expensive CSS blur filter */}
       {!isMobile && (
         <div 
-          className="absolute w-[700px] h-[700px] rounded-full blur-[160px] opacity-[0.03] mix-blend-screen"
+          className="absolute w-[700px] h-[700px] rounded-full opacity-[0.04] pointer-events-none"
           style={{
-            background: 'radial-gradient(circle, #c9a227 0%, transparent 70%)',
+            background: 'radial-gradient(circle, rgba(201, 162, 39, 0.7) 0%, rgba(201, 162, 39, 0.2) 35%, transparent 70%)',
             top: '-10%',
             left: '10%',
+            willChange: 'transform',
             animation: 'float-slow 28s ease-in-out infinite alternate',
           }}
         />
@@ -249,11 +265,12 @@ export default function MotionBackground() {
       {/* Subtle moving radial glow 2 (Warm Amber Gold) */}
       {!isMobile && (
         <div 
-          className="absolute w-[800px] h-[800px] rounded-full blur-[180px] opacity-[0.03] mix-blend-screen"
+          className="absolute w-[800px] h-[800px] rounded-full opacity-[0.04] pointer-events-none"
           style={{
-            background: 'radial-gradient(circle, #e8bf5a 0%, transparent 70%)',
+            background: 'radial-gradient(circle, rgba(232, 191, 90, 0.7) 0%, rgba(232, 191, 90, 0.2) 35%, transparent 70%)',
             bottom: '5%',
             right: '5%',
+            willChange: 'transform',
             animation: 'float-slow-reverse 32s ease-in-out infinite alternate',
           }}
         />
@@ -262,11 +279,12 @@ export default function MotionBackground() {
       {/* Subtle moving radial glow 3 (Warm Bronze) */}
       {!isMobile && (
         <div 
-          className="absolute w-[600px] h-[600px] rounded-full blur-[150px] opacity-[0.02] mix-blend-screen"
+          className="absolute w-[600px] h-[600px] rounded-full opacity-[0.03] pointer-events-none"
           style={{
-            background: 'radial-gradient(circle, #8B6914 0%, transparent 70%)',
+            background: 'radial-gradient(circle, rgba(139, 105, 20, 0.7) 0%, rgba(139, 105, 20, 0.2) 35%, transparent 70%)',
             top: '35%',
             right: '25%',
+            willChange: 'transform',
             animation: 'float-slow-diagonal 30s ease-in-out infinite alternate',
           }}
         />

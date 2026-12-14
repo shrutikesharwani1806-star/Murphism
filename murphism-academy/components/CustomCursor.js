@@ -29,7 +29,14 @@ export default function CustomCursor() {
 
   // ── 1. Detect desktop pointer ─────────────────────────────────────────────
   useEffect(() => {
-    setIsDesktop(window.matchMedia('(pointer: fine)').matches);
+    const mq = window.matchMedia('(pointer: fine)');
+    const sync = () => setIsDesktop(mq.matches);
+    const raf = requestAnimationFrame(sync);
+    mq.addEventListener('change', sync);
+    return () => {
+      cancelAnimationFrame(raf);
+      mq.removeEventListener('change', sync);
+    };
   }, []);
 
   // ── 2. Single unified effect — canvas + cursor + events ───────────────────
@@ -86,13 +93,30 @@ export default function CustomCursor() {
       }
     };
 
-    // ── Single RAF loop: cursor + particles ──
+    // ── On-demand RAF loop: only runs while cursor/ring or particles are moving ──
+    const scheduleLoop = () => {
+      if (rafId.current === null) {
+        rafId.current = requestAnimationFrame(loop);
+      }
+    };
+
     const loop = () => {
+      rafId.current = null;
+
       // 1. Cursor position
-      dotPos.current.x  = mousePos.current.x;
-      dotPos.current.y  = mousePos.current.y;
-      ringPos.current.x += (mousePos.current.x - ringPos.current.x) * 0.18;
-      ringPos.current.y += (mousePos.current.y - ringPos.current.y) * 0.18;
+      dotPos.current.x = mousePos.current.x;
+      dotPos.current.y = mousePos.current.y;
+      const dx = mousePos.current.x - ringPos.current.x;
+      const dy = mousePos.current.y - ringPos.current.y;
+      const ringMoving = Math.abs(dx) > 0.25 || Math.abs(dy) > 0.25;
+
+      if (ringMoving) {
+        ringPos.current.x += dx * 0.22;
+        ringPos.current.y += dy * 0.22;
+      } else {
+        ringPos.current.x = mousePos.current.x;
+        ringPos.current.y = mousePos.current.y;
+      }
 
       if (dotRef.current) {
         dotRef.current.style.transform =
@@ -103,8 +127,9 @@ export default function CustomCursor() {
           `translate3d(${ringPos.current.x}px,${ringPos.current.y}px,0) translate(-50%,-50%)`;
       }
 
-      // 2. Particle canvas
-      if (ctx && canvas) {
+      // 2. Particle canvas (only clear/draw when needed)
+      let hasParticles = particles.current.length > 0;
+      if (ctx && canvas && hasParticles) {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         for (let i = particles.current.length - 1; i >= 0; i--) {
           const p = particles.current[i];
@@ -116,14 +141,18 @@ export default function CustomCursor() {
           if (p.alpha <= 0) { particles.current.splice(i, 1); continue; }
           drawDot(ctx, p.x, p.y, p.size, p.alpha, p.color);
         }
+        hasParticles = particles.current.length > 0;
+        if (!hasParticles) {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
       }
 
-      rafId.current = requestAnimationFrame(loop);
+      if (ringMoving || hasParticles) {
+        rafId.current = requestAnimationFrame(loop);
+      }
     };
 
-    rafId.current = requestAnimationFrame(loop);
-
-    // ── Event handlers ──
+    // ── Event handlers (set cursor-active class once to avoid full-DOM style recalcs) ──
     document.body.classList.add('custom-cursor-active');
     document.documentElement.classList.add('custom-cursor-active');
 
@@ -139,37 +168,31 @@ export default function CustomCursor() {
       const insidePopup = !!e.target?.closest?.('[data-enable-cursor]');
       if (insidePopup) { hide(); } else { show(); }
 
-      if (!document.body.classList.contains('custom-cursor-active')) {
-        document.body.classList.add('custom-cursor-active');
-        document.documentElement.classList.add('custom-cursor-active');
-      }
-
       // Spawn trail particle
       const d = Math.hypot(e.clientX - lastSpawn.current.x, e.clientY - lastSpawn.current.y);
-      if (d > 12) {
+      if (d > 14) {
         lastSpawn.current = { x: e.clientX, y: e.clientY };
         spawnParticles(e.clientX, e.clientY);
       }
+
+      scheduleLoop();
     };
 
     const onTouchMove = (e) => {
       if (!e.touches?.length) return;
       const t = e.touches[0];
       const d = Math.hypot(t.clientX - lastSpawn.current.x, t.clientY - lastSpawn.current.y);
-      if (d > 12) {
+      if (d > 14) {
         lastSpawn.current = { x: t.clientX, y: t.clientY };
         spawnParticles(t.clientX, t.clientY);
+        scheduleLoop();
       }
     };
 
     const onMouseLeave = () => {
-      document.body.classList.remove('custom-cursor-active');
-      document.documentElement.classList.remove('custom-cursor-active');
       hide();
     };
     const onMouseEnter = () => {
-      document.body.classList.add('custom-cursor-active');
-      document.documentElement.classList.add('custom-cursor-active');
       show();
     };
     const onMouseOver = (e) => {
@@ -193,7 +216,7 @@ export default function CustomCursor() {
     window.addEventListener('touchcancel', onTouchEnd,  { passive: true });
 
     return () => {
-      cancelAnimationFrame(rafId.current);
+      if (rafId.current !== null) cancelAnimationFrame(rafId.current);
       window.removeEventListener('resize',      resize);
       window.removeEventListener('mousemove',   onMouseMove);
       window.removeEventListener('touchmove',   onTouchMove);
@@ -230,17 +253,25 @@ export default function CustomCursor() {
         }
         .cursor-svg {
           width: 18px; height: 18px;
-          transition: width .2s, height .2s, filter .2s;
-          filter: drop-shadow(0 0 4px rgba(201,162,39,0.6));
+          transition: transform .2s ease;
+          transform: scale(1);
+          will-change: transform;
         }
         .custom-cursor-dot.cursor-hovering .cursor-svg {
-          width: 26px; height: 26px;
-          filter: drop-shadow(0 0 10px rgba(232,191,90,0.9));
+          transform: scale(1.44);
         }
-        .custom-cursor-ring.cursor-hovering {
-          width: 44px !important; height: 44px !important;
-          border-color: rgba(245,217,122,0.7) !important;
-          box-shadow: 0 0 18px rgba(201,162,39,0.3) !important;
+        .custom-cursor-ring-inner {
+          width: 30px; height: 30px;
+          border-radius: 50%;
+          border: 1.5px solid rgba(201,162,39,0.4);
+          background: transparent;
+          transition: transform .22s ease, border-color .22s ease;
+          transform: scale(1);
+          will-change: transform;
+        }
+        .custom-cursor-ring.cursor-hovering .custom-cursor-ring-inner {
+          transform: scale(1.46);
+          border-color: rgba(245,217,122,0.7);
         }
       `}</style>
 
@@ -280,17 +311,15 @@ export default function CustomCursor() {
         className="custom-cursor-ring"
         style={{
           position: 'fixed', top: 0, left: 0,
-          width: 30, height: 30,
-          borderRadius: '50%',
-          border: '1.5px solid rgba(201,162,39,0.4)',
-          background: 'transparent',
           pointerEvents: 'none',
           zIndex: 2147483646,
           opacity: 0,
-          transition: 'width .25s, height .25s, border-color .25s, opacity .15s, box-shadow .25s',
+          transition: 'opacity .15s ease',
           willChange: 'transform',
         }}
-      />
+      >
+        <div className="custom-cursor-ring-inner" />
+      </div>
     </>
   );
 }

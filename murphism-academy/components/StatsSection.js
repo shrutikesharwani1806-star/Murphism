@@ -92,22 +92,20 @@ export default function StatsSection() {
       ref={containerRef}
       className="relative py-16 md:py-24 overflow-hidden"
       style={{
-        background: 'rgba(5,5,5,0.45)',
-        backdropFilter: 'blur(20px)',
-        WebkitBackdropFilter: 'blur(20px)',
+        background: 'rgba(5,5,5,0.88)',
       }}
     >
       {/* Background glow overlay */}
       <div 
-        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] rounded-full blur-[140px] opacity-25 pointer-events-none"
+        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] rounded-full opacity-35 pointer-events-none"
         style={{
-          background: 'radial-gradient(circle, rgba(190, 82, 50, 0.08) 0%, rgba(201, 162, 39, 0.03) 50%, transparent 100%)',
+          background: 'radial-gradient(circle, rgba(190, 82, 50, 0.09) 0%, rgba(201, 162, 39, 0.03) 50%, transparent 70%)',
         }}
       />
 
       <div className="max-w-[1300px] mx-auto px-6">
         {/* Bento Grid Wrapper */}
-        <div className="border border-white/5 rounded-[2.5rem] p-6 md:p-8 bg-[#0a0a0c]/60 backdrop-blur-md">
+        <div className="border border-white/5 rounded-[2.5rem] p-6 md:p-8 bg-[#0a0a0c]/85">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             
             {/* Left Columns (Span 2) */}

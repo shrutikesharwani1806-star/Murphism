@@ -80,8 +80,8 @@ export default function ForgotPasswordPage() {
       className="min-h-screen flex items-center justify-center px-4 relative overflow-hidden"
       style={{ background: '#050508' }}
     >
-      <div className="absolute top-1/3 left-1/3 w-[500px] h-[500px] rounded-full blur-[180px] pointer-events-none"
-        style={{ background: 'rgba(201,162,39,0.05)' }} />
+      <div className="absolute top-1/3 left-1/3 w-[500px] h-[500px] rounded-full pointer-events-none"
+        style={{ background: 'radial-gradient(circle, rgba(201,162,39,0.06) 0%, transparent 70%)' }} />
 
       <motion.div
         initial={{ opacity: 0, y: 30 }}

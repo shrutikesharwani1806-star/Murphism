@@ -36,12 +36,12 @@ export default function ComparisonSection() {
   ];
 
   return (
-    <section id="comparison" ref={containerRef} className="section-pad relative overflow-hidden" style={{ background: 'rgba(5,5,5,0.45)', backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)' }}>
-      {/* Background Glows */}
-      <div className="absolute top-1/4 left-1/4 w-[400px] h-[400px] rounded-full blur-[180px] pointer-events-none"
-        style={{ background: 'rgba(201,162,39,0.03)' }} />
-      <div className="absolute bottom-1/4 right-1/4 w-[400px] h-[400px] rounded-full blur-[180px] pointer-events-none"
-        style={{ background: 'rgba(124,58,237,0.03)' }} />
+    <section id="comparison" ref={containerRef} className="section-pad relative overflow-hidden" style={{ background: 'rgba(5,5,5,0.92)' }}>
+      {/* Background Glows (radial gradient instead of heavy CSS blur filter) */}
+      <div className="absolute top-1/4 left-1/4 w-[400px] h-[400px] rounded-full pointer-events-none"
+        style={{ background: 'radial-gradient(circle, rgba(201,162,39,0.04) 0%, transparent 70%)' }} />
+      <div className="absolute bottom-1/4 right-1/4 w-[400px] h-[400px] rounded-full pointer-events-none"
+        style={{ background: 'radial-gradient(circle, rgba(124,58,237,0.04) 0%, transparent 70%)' }} />
 
       <div className="max-w-7xl mx-auto px-6 relative z-10">
         {/* Centered Section Header */}

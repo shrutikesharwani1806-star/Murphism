@@ -2,6 +2,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { ArrowRight } from 'lucide-react';
 import ComboBuilderSection from './ComboBuilderSection';
@@ -178,13 +179,11 @@ function CourseCard({ course, idx, total, isMobile, parentScrollYProgress }) {
   const styles = getCardStyles(course, idx);
 
   // Scale only — NO opacity animation to prevent transparent card text bleed-through
-  const scale = parentScrollYProgress
-    ? useTransform(
-        parentScrollYProgress,
-        [0, idx / total, (idx + 1) / total, 1],
-        [1, 1, 0.97, 0.94]
-      )
-    : 1;
+  const scale = useTransform(
+    parentScrollYProgress,
+    [0, idx / total, (idx + 1) / total, 1],
+    [1, 1, 0.97, 0.94]
+  );
 
   if (isMobile) {
     return (
@@ -199,7 +198,7 @@ function CourseCard({ course, idx, total, isMobile, parentScrollYProgress }) {
           position: 'sticky',
           top: `calc(7vh + ${idx * 20}px)`,
           background: styles.bg,
-          boxShadow: '0 15px 35px rgba(0, 0, 0, 0.7), inset 0 1px 2px rgba(255, 255, 255, 0.05)',
+          boxShadow: '0 16px 36px rgba(0, 0, 0, 0.65), inset 0 1px 2px rgba(255, 255, 255, 0.05)',
           marginBottom: '5vh',
           isolation: 'isolate',
           transformOrigin: 'top center',
@@ -207,11 +206,11 @@ function CourseCard({ course, idx, total, isMobile, parentScrollYProgress }) {
           backgroundClip: 'padding-box',
         }}
       >
-        {/* Accent blur gradient glow */}
+        {/* Accent gradient glow (no CSS blur filter) */}
         <div 
-          className="absolute bottom-[-10%] right-[-10%] w-[180px] h-[180px] rounded-full blur-[50px] opacity-10 pointer-events-none"
+          className="absolute bottom-[-10%] right-[-10%] w-[180px] h-[180px] rounded-full opacity-20 pointer-events-none"
           style={{
-            background: `radial-gradient(circle, ${course.accentColor} 0%, transparent 80%)`,
+            background: `radial-gradient(circle, ${course.accentColor} 0%, transparent 70%)`,
           }}
         />
 
@@ -305,11 +304,12 @@ function CourseCard({ course, idx, total, isMobile, parentScrollYProgress }) {
               minHeight: '100px',
             }}
           >
-            <img
+            <Image
               src={course.image}
               alt={course.title}
-              loading="lazy"
-              className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+              fill
+              sizes="(max-width: 768px) 95vw, 600px"
+              className="object-cover transition-transform duration-700 group-hover:scale-105"
             />
             <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/5 to-transparent pointer-events-none" />
           </div>
@@ -332,7 +332,7 @@ function CourseCard({ course, idx, total, isMobile, parentScrollYProgress }) {
         willChange: 'transform',
         transformOrigin: 'top center',
         background: styles.bg,
-        boxShadow: '0 40px 100px -15px rgba(0, 0, 0, 0.95), inset 0 1px 2px rgba(255, 255, 255, 0.05)',
+        boxShadow: '0 24px 50px -12px rgba(0, 0, 0, 0.85), inset 0 1px 2px rgba(255, 255, 255, 0.05)',
         minHeight: '55vh',
         marginBottom: '2vh',
         isolation: 'isolate',
@@ -344,11 +344,11 @@ function CourseCard({ course, idx, total, isMobile, parentScrollYProgress }) {
       className={`w-full rounded-3xl ${styles.border} p-10 flex flex-row gap-8 items-center relative overflow-hidden cursor-pointer`}
       onClick={() => router.push(`/courses/${course.slug}#enroll`)}
     >
-      {/* Accent blur gradient glow */}
+      {/* Accent gradient glow (radial gradient instead of CSS blur filter) */}
       <div 
-        className="absolute bottom-[-10%] right-[-10%] w-[300px] h-[300px] rounded-full blur-[80px] opacity-15 pointer-events-none"
+        className="absolute bottom-[-10%] right-[-10%] w-[300px] h-[300px] rounded-full opacity-25 pointer-events-none"
         style={{
-          background: `radial-gradient(circle, ${course.accentColor} 0%, transparent 80%)`,
+          background: `radial-gradient(circle, ${course.accentColor} 0%, transparent 70%)`,
         }}
       />
 
@@ -449,11 +449,12 @@ function CourseCard({ course, idx, total, isMobile, parentScrollYProgress }) {
             minHeight: '220px',
           }}
         >
-          <img
+          <Image
             src={course.image}
             alt={course.title}
-            loading="lazy"
-            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+            fill
+            sizes="(max-width: 1024px) 90vw, 520px"
+            className="object-cover transition-transform duration-700 group-hover:scale-105"
           />
           <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/5 to-transparent pointer-events-none" />
         </div>
@@ -524,28 +525,14 @@ export default function CoursesSection() {
     window.addEventListener('hashchange', checkLocation);
     window.addEventListener('popstate', checkLocation);
 
-    // Poll for hash changes since Next.js client-side routing does not always fire native hashchange events
-    let lastHash = typeof window !== 'undefined' ? window.location.hash : '';
-    let lastSearch = typeof window !== 'undefined' ? window.location.search : '';
-    const interval = setInterval(() => {
-      if (typeof window !== 'undefined') {
-        if (window.location.hash !== lastHash || window.location.search !== lastSearch) {
-          lastHash = window.location.hash;
-          lastSearch = window.location.search;
-          checkLocation();
-        }
-      }
-    }, 200);
-
     return () => {
       window.removeEventListener('hashchange', checkLocation);
       window.removeEventListener('popstate', checkLocation);
-      clearInterval(interval);
     };
   }, []);
 
   return (
-    <section id="courses" className="section-pad relative" style={{ background: 'rgba(5,5,5,0.45)', backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)', overflow: 'visible' }}>
+    <section id="courses" className="section-pad relative" style={{ background: 'rgba(5,5,5,0.92)', overflow: 'visible' }}>
       {/* Top rule separator */}
       <div className="w-full h-px mb-10" style={{ background: 'linear-gradient(90deg, transparent, rgba(201,162,39,0.15), transparent)' }} />
 
@@ -603,7 +590,7 @@ export default function CoursesSection() {
         className={`max-w-[1360px] mx-auto px-6 flex flex-col relative ${activeTab === 'individual' ? '' : 'hidden'}`} 
         style={{ overflow: 'visible' }}
       >
-        {courses.map((course, idx) => (
+        {activeTab === 'individual' && courses.map((course, idx) => (
           <CourseCard
             key={course.slug}
             course={course}
@@ -615,9 +602,11 @@ export default function CoursesSection() {
         ))}
       </div>
 
-      <div className={`max-w-[1360px] mx-auto px-6 relative ${activeTab === 'combo' ? '' : 'hidden'}`}>
-        <ComboBuilderSection hideHeader={true} />
-      </div>
+      {activeTab === 'combo' && (
+        <div className="max-w-[1360px] mx-auto px-6 relative">
+          <ComboBuilderSection hideHeader={true} />
+        </div>
+      )}
     </section>
   );
 }

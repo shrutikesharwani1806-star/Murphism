@@ -2,7 +2,7 @@
 import { useRef, useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { motion } from 'framer-motion';
+import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
 import { ArrowRight, ArrowDown } from 'lucide-react';
 
 const studentAvatars = [
@@ -14,10 +14,15 @@ const studentAvatars = [
 
 export default function HeroSection() {
   const containerRef = useRef(null);
-  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
   const [isMobile, setIsMobile] = useState(false);
-  const rafPending = useRef(false);
-  const rawMouse   = useRef({ x: 0, y: 0 });
+  const rectRef = useRef(null);
+  const targetX = useMotionValue(0);
+  const targetY = useMotionValue(0);
+  const springConfig = { damping: 35, stiffness: 55, mass: 0.8 };
+  const smoothX = useSpring(targetX, springConfig);
+  const smoothY = useSpring(targetY, springConfig);
+  const parallaxX = useTransform(smoothX, (v) => v * 25);
+  const parallaxY = useTransform(smoothY, (v) => v * 25);
 
   useEffect(() => {
     const checkMobile = () => {
@@ -26,72 +31,77 @@ export default function HeroSection() {
       setIsMobile(coarsePointer || smallScreen);
     };
     checkMobile();
-    window.addEventListener('resize', checkMobile);
+    window.addEventListener('resize', checkMobile, { passive: true });
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
 
+  const handleMouseEnter = () => {
+    if (containerRef.current) {
+      rectRef.current = containerRef.current.getBoundingClientRect();
+    }
+  };
+
   const handleMouseMove = (e) => {
     if (isMobile || !containerRef.current) return;
-    rawMouse.current = {
-      x: (e.clientX / containerRef.current.clientWidth) - 0.5,
-      y: (e.clientY / containerRef.current.clientHeight) - 0.5,
-    };
-    if (!rafPending.current) {
-      rafPending.current = true;
-      requestAnimationFrame(() => {
-        setMousePos({ ...rawMouse.current });
-        rafPending.current = false;
-      });
+    if (!rectRef.current) {
+      rectRef.current = containerRef.current.getBoundingClientRect();
     }
+    const rect = rectRef.current;
+    targetX.set((e.clientX - rect.left) / rect.width - 0.5);
+    targetY.set((e.clientY - rect.top) / rect.height - 0.5);
+  };
+
+  const handleMouseLeave = () => {
+    rectRef.current = null;
+    targetX.set(0);
+    targetY.set(0);
   };
 
   return (
     <section
       ref={containerRef}
+      onMouseEnter={handleMouseEnter}
       onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
       className="relative min-h-screen flex items-center justify-center overflow-hidden"
-      style={{ background: 'rgba(5,5,5,0.45)', backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)' }}
+      style={{ background: 'rgba(5,5,5,0.72)' }}
     >
       {/* ── BACKGROUND ARTWORK ── */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden select-none">
         {/* Futuristic 3D Computer Workstation with parallax mouse interaction */}
         <motion.div 
           className="absolute inset-0 flex items-center justify-center z-0"
-          animate={isMobile ? { x: 0, y: 0 } : {
-            x: mousePos.x * 25,
-            y: mousePos.y * 25,
-          }}
-          transition={{ type: 'spring', damping: 35, stiffness: 55, mass: 0.8 }}
+          style={isMobile ? undefined : { x: parallaxX, y: parallaxY, willChange: 'transform' }}
         >
           <Image
             src="/3d-computer.webp"
             alt="Futuristic Workstation"
             width={1200}
             height={800}
+            sizes="(max-width: 768px) 70vw, 50vw"
             priority={true}
             fetchPriority="high"
             className="w-[80vw] h-auto max-w-[70vw] md:max-w-[50vw] object-contain opacity-[0.16]"
             style={{
-              filter: 'blur(1.8vh)',
-              mixBlendMode: 'screen',
+              filter: 'blur(8px)',
             }}
           />
         </motion.div>
 
-        {/* Soft, non-neon radial glows in theme rust-orange and amber */}
+        {/* Soft, non-neon radial glows (pre-feathered radial gradients — zero CSS blur cost) */}
         <div 
-          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[900px] h-[900px] rounded-full blur-[160px] opacity-60"
+          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[900px] h-[900px] rounded-full opacity-60 pointer-events-none"
           style={{
             background: 'radial-gradient(circle, rgba(190, 82, 50, 0.09) 0%, rgba(255, 210, 160, 0.03) 45%, transparent 70%)',
           }}
         />
         <div 
-          className="absolute -top-[10%] -left-[10%] w-[500px] h-[500px] rounded-full blur-[140px] opacity-30"
-          style={{ background: 'rgba(190, 82, 50, 0.04)' }}
+          className="absolute -top-[10%] -left-[10%] w-[500px] h-[500px] rounded-full opacity-40 pointer-events-none"
+          style={{ background: 'radial-gradient(circle, rgba(190, 82, 50, 0.08) 0%, transparent 70%)' }}
         />
         <div 
-          className="absolute -bottom-[10%] -right-[10%] w-[500px] h-[500px] rounded-full blur-[140px] opacity-30"
-          style={{ background: 'rgba(255, 210, 160, 0.04)' }}
+          className="absolute -bottom-[10%] -right-[10%] w-[500px] h-[500px] rounded-full opacity-40 pointer-events-none"
+          style={{ background: 'radial-gradient(circle, rgba(255, 210, 160, 0.08) 0%, transparent 70%)' }}
         />
 
 
@@ -118,14 +128,12 @@ export default function HeroSection() {
         <div 
           className="w-[8vw] h-[8vw] md:w-[4.2vw] md:h-[4.2vw] rounded-full flex items-center justify-center border border-[rgba(201,162,39,0.25)] relative transition-all duration-300 group-hover:border-[#c9a227] group-hover:scale-110"
           style={{
-            background: 'rgba(10, 8, 12, 0.65)',
-            backdropFilter: 'blur(1vh)',
-            WebkitBackdropFilter: 'blur(1vh)',
+            background: 'rgba(10, 8, 12, 0.82)',
             boxShadow: '0 0.6vh 2vh rgba(201,162,39,0.08), inset 0 0.15vh 0.3vh rgba(255,255,255,0.05)'
           }}
         >
           {/* Ambient Sticker Glow */}
-          <div className="absolute inset-0 rounded-full bg-[rgba(201,162,39,0.03)] blur-[1vh]" />
+          <div className="absolute inset-0 rounded-full bg-[rgba(201,162,39,0.05)]" />
           <svg 
             xmlns="http://www.w3.org/2000/svg" 
             viewBox="0 0 24 24" 
@@ -151,14 +159,12 @@ export default function HeroSection() {
         <div 
           className="w-[8vw] h-[8vw] md:w-[4.2vw] md:h-[4.2vw] rounded-full flex items-center justify-center border border-[rgba(232,191,90,0.25)] relative transition-all duration-300 group-hover:border-[#e8bf5a] group-hover:scale-110"
           style={{
-            background: 'rgba(10, 8, 12, 0.65)',
-            backdropFilter: 'blur(1vh)',
-            WebkitBackdropFilter: 'blur(1vh)',
+            background: 'rgba(10, 8, 12, 0.82)',
             boxShadow: '0 0.6vh 2vh rgba(232,191,90,0.08), inset 0 0.15vh 0.3vh rgba(255,255,255,0.05)'
           }}
         >
           {/* Ambient Sticker Glow */}
-          <div className="absolute inset-0 rounded-full bg-[rgba(232,191,90,0.03)] blur-[1vh]" />
+          <div className="absolute inset-0 rounded-full bg-[rgba(232,191,90,0.05)]" />
           <svg 
             xmlns="http://www.w3.org/2000/svg" 
             viewBox="0 0 24 24" 
@@ -185,14 +191,12 @@ export default function HeroSection() {
         <div 
           className="w-[8vw] h-[8vw] md:w-[4.2vw] md:h-[4.2vw] rounded-full flex items-center justify-center border border-[rgba(168,85,247,0.25)] relative transition-all duration-300 group-hover:border-[#a855f7] group-hover:scale-110"
           style={{
-            background: 'rgba(10, 8, 12, 0.65)',
-            backdropFilter: 'blur(1vh)',
-            WebkitBackdropFilter: 'blur(1vh)',
+            background: 'rgba(10, 8, 12, 0.82)',
             boxShadow: '0 0.6vh 2vh rgba(168,85,247,0.08), inset 0 0.15vh 0.3vh rgba(255,255,255,0.05)'
           }}
         >
           {/* Ambient Sticker Glow */}
-          <div className="absolute inset-0 rounded-full bg-[rgba(168,85,247,0.03)] blur-[1vh]" />
+          <div className="absolute inset-0 rounded-full bg-[rgba(168,85,247,0.05)]" />
           <svg 
             xmlns="http://www.w3.org/2000/svg" 
             viewBox="0 0 24 24" 
@@ -218,14 +222,12 @@ export default function HeroSection() {
         <div 
           className="w-[8vw] h-[8vw] md:w-[4.2vw] md:h-[4.2vw] rounded-full flex items-center justify-center border border-[rgba(192,132,252,0.25)] relative transition-all duration-300 group-hover:border-[#c084fc] group-hover:scale-110"
           style={{
-            background: 'rgba(10, 8, 12, 0.65)',
-            backdropFilter: 'blur(1vh)',
-            WebkitBackdropFilter: 'blur(1vh)',
+            background: 'rgba(10, 8, 12, 0.82)',
             boxShadow: '0 0.6vh 2vh rgba(192,132,252,0.08), inset 0 0.15vh 0.3vh rgba(255,255,255,0.05)'
           }}
         >
           {/* Ambient Sticker Glow */}
-          <div className="absolute inset-0 rounded-full bg-[rgba(192,132,252,0.03)] blur-[1vh]" />
+          <div className="absolute inset-0 rounded-full bg-[rgba(192,132,252,0.05)]" />
           <svg 
             xmlns="http://www.w3.org/2000/svg" 
             viewBox="0 0 24 24" 

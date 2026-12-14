@@ -1,6 +1,6 @@
 'use client';
 import { useRef } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { motion } from 'framer-motion';
 
 const reasons = [
   {
@@ -49,14 +49,13 @@ const reasons = [
 
 export default function WhyMurphism() {
   const containerRef = useRef(null);
-  const { scrollYProgress } = useScroll({ target: containerRef, offset: ['start end', 'end start'] });
 
   return (
     <section
       id="why"
       ref={containerRef}
       className="section-pad relative overflow-hidden"
-      style={{ background: 'rgba(10,9,7,0.45)', backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)' }}
+      style={{ background: 'rgba(10,9,7,0.92)' }}
     >
 
       {/* Warm ambient radial glow in center */}
@@ -64,7 +63,6 @@ export default function WhyMurphism() {
         className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full pointer-events-none"
         style={{
           background: 'radial-gradient(circle, rgba(201,162,39,0.06) 0%, transparent 70%)',
-          filter: 'blur(60px)',
         }}
       />
 

@@ -315,10 +315,10 @@ export default function ComboBuilderSection({ hideHeader = false }) {
   }
 
   return (
-    <section id="combo-builder" className="section-pad relative overflow-hidden" style={{ background: 'rgba(5,5,5,0.45)', backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)' }}>
-      {/* Glow Rings */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] rounded-full blur-[220px] pointer-events-none"
-        style={{ background: 'rgba(201,162,39,0.02)' }} />
+    <section id="combo-builder" className="section-pad relative overflow-hidden" style={{ background: 'rgba(5,5,5,0.92)' }}>
+      {/* Glow Rings (soft radial gradient instead of heavy CSS blur filter) */}
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] rounded-full pointer-events-none"
+        style={{ background: 'radial-gradient(circle, rgba(201,162,39,0.03) 0%, transparent 70%)' }} />
 
       <div className="max-w-7xl mx-auto px-6 relative z-10">
         {mainContent}

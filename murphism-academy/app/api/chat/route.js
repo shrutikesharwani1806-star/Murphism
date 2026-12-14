@@ -2,40 +2,48 @@ import { NextResponse } from 'next/server';
 
 const LOCAL_FALLBACKS = [
   {
-    keywords: ['course', 'offer', 'class', 'catalog', 'program', 'learn', 'syllabus', 'curriculum', 'study'],
-    response: "We offer several premium courses designed to make you industry-ready:\n\n1. **Graphic Design** (3 to 6 Months)\n   - Illustrator, Photoshop, Figma, Layout, Typography, Branding.\n2. **Website Development** (3 to 6 Months)\n   - HTML, CSS, Tailwind, JavaScript, React, Node.js, Express, MongoDB.\n3. **3D Modelling & Animation** (6 Months Specialization)\n   - 3ds Max, Maya, ZBrush, Substance Painter, 3D Animation, Character Creator.\n4. **AI Courses** (2 Months)\n   - Generative AI, Prompt Engineering, Midjourney, Runway, ChatGPT, Cursor.\n5. **B.Sc. in Animations & Multimedia** (3 Years Full Degree)\n   - Government recognized degree with film-quality VFX, game engines, and portfolio design.\n6. **Diploma in Animations & Multimedia** (3 Years Full Diploma)\n   - Comprehensive diploma program combining principles, 3D modelling, VFX, and gaming.\n\nYou can also build a Custom Combo in the Courses section to design a personalized learning track!"
+    keywords: ['combo', 'bundle', 'custom career', 'custom learning'],
+    response: "Our **Custom Career Builder** lets you combine 2 or more courses into a single multidisciplinary learning path tailored to your career goals! Head to the **Courses** section on the homepage and click the **Custom Career Builder** tab to pick your courses and request seats."
+  },
+  {
+    keywords: ['fee', 'cost', 'price', 'discount', 'rupee', 'rs', 'pay', 'installment', 'payment', '6999'],
+    response: "We have a special **1.5-Month short-term offer at ₹6,999**, plus flexible installment options across our 6-month and 3-year programs. For full fee breakdowns and scholarship eligibility, please call **+91 9243295539** or use the **Request Callback** page!"
+  },
+  {
+    keywords: ['contact', 'phone', 'email', 'callback', 'call', 'location', 'address', 'office', 'where'],
+    response: "You can call us directly at **+91 9243295539**, visit our institute at **Murphism, 201, Second Floor, Vibrant Tower, Near Geeta Bhawan Square, Indore**, or request a callback on the **Request Callback** page!"
   },
   {
     keywords: ['job', 'placement', 'assistance', 'hire', 'career', 'work', 'recruit', 'internship', 'company', 'salary'],
     response: "Yes! Murphism Academy provides 100% Placement & Job Assistance. We have a dedicated placement cell, strong industry connections, and offer foreign work exposure (with connections in UK, UAE, Singapore) along with a Global Mentor Network to guide you into high-paying creative careers."
   },
   {
-    keywords: ['3d', 'modelling', 'animation', 'maya', 'zbrush', 'rigging', 'vfx', 'animator'],
-    response: "Our 3D Modelling & Animation course is a premium 6-month program. It covers 3ds Max, Maya, ZBrush, Substance Painter, and Character Creator. We also offer a 3-Year B.Sc. Degree and a 3-Year Diploma in Animations & Multimedia!"
-  },
-  {
-    keywords: ['graphic', 'design', 'illustration', 'photoshop', 'illustrator', 'figma', 'branding'],
-    response: "Our Graphic Design course is a professional 3 to 6 months program. You will master Illustrator, Photoshop, Figma, Layout Design, Typography, and Branding."
-  },
-  {
-    keywords: ['web', 'development', 'javascript', 'react', 'html', 'css', 'coding', 'node', 'mongodb', 'developer'],
-    response: "Our Website Development course is a comprehensive 3 to 6 months program. You'll master HTML, CSS, Tailwind, JavaScript, React, Node.js, Express, and MongoDB."
-  },
-  {
     keywords: ['bsc', 'degree', 'diploma', 'animations', 'multimedia', '3 years', 'undergraduate', 'graduation'],
     response: "We offer both a 3-Year B.Sc. Degree and a 3-Year Diploma in Animations & Multimedia!\n\n- **B.Sc. in Animations & Multimedia** (3-Year Govt. Recognized Degree):\n  - Year 1: Animation Fundamentals, 2D Digital Art, Drawing & Composition, Intro to 3D Modelling, History of Animation, Design Principles.\n  - Year 2: Advanced 3D, Rigging & Skinning, VFX & Compositing, Motion Graphics, AI in Animation.\n  - Year 3: Film-Quality VFX, Game Engine Integration, Portfolio, Industry Internship.\n\n- **Diploma in Animations & Multimedia** (3-Year Full Diploma):\n  - Comprehensive, hands-on curriculum covering Animation Principles, 3D Modelling & Rigging, VFX & Compositing, Game Design, AI in Animation, and Industry Internships."
   },
   {
+    keywords: ['vfx', 'video editing', 'premiere', 'after effects', 'nuke', 'compositing'],
+    response: "We offer two dedicated VFX tracks:\n\n1. **VFX Crash Course (1 Month)** — Intensive training in After Effects & Nuke, compositing & keying, motion tracking, particle systems, and CGI integration.\n2. **Video Editing & VFX Combo (6 Months)** — Covers Adobe Premiere Pro, After Effects & Nuke, motion graphics, color grading, compositing, and film/ad production."
+  },
+  {
+    keywords: ['3d', 'modelling', 'animation', 'maya', 'zbrush', 'rigging', 'animator'],
+    response: "Our **3D Design & Animation** course is a **6-month** program covering 3ds Max, Maya, ZBrush, Substance Painter, CMD & workflow, 3D animation, and Character Creator (CC). We also offer a 3-Year B.Sc. Degree and 3-Year Diploma in Animations & Multimedia!"
+  },
+  {
+    keywords: ['graphic', 'design', 'illustration', 'photoshop', 'illustrator', 'figma', 'branding'],
+    response: "Our **Graphic Design** course is a **6-month** program covering Adobe Photoshop & Illustrator, brand identity design, UI/UX fundamentals, social media graphics, print & digital media, and portfolio building."
+  },
+  {
+    keywords: ['web', 'development', 'javascript', 'react', 'html', 'css', 'coding', 'node', 'mongodb', 'developer'],
+    response: "Our **Website Development** course is a **6-month** full-stack program covering HTML, CSS, JavaScript, React & Next.js, Node.js & Express, MongoDB & SQL, REST APIs, and Deployment & DevOps."
+  },
+  {
     keywords: ['ai', 'prompt', 'midjourney', 'chatgpt', 'generative', 'stable diffusion', 'runway'],
-    response: "Our AI course runs for 2 months. It covers Generative AI, Prompt Engineering, Midjourney, Runway, ChatGPT, Cursor, and automated workflows."
+    response: "Our **AI Courses** program runs for **2 months** and covers Generative AI tools, Prompt Engineering, AI for Design & Video, AI for Marketing, ChatGPT & Midjourney, and future-ready workflows."
   },
   {
-    keywords: ['fee', 'cost', 'price', 'discount', 'combo', 'rupee', 'rs', 'pay', 'installment', 'payment'],
-    response: "For complete details on course fees, flexible installment options, and scholarship eligibility, please navigate to the 'Request Callback' page. Our admissions counselors will get in touch with you shortly!"
-  },
-  {
-    keywords: ['contact', 'phone', 'email', 'callback', 'call', 'location', 'address', 'office'],
-    response: "You can easily request a callback by navigating to the 'Request Callback' page. Provide your name, email, phone number, and preferred course, and our admissions team will get in touch with you shortly!"
+    keywords: ['course', 'offer', 'class', 'catalog', 'program', 'learn', 'syllabus', 'curriculum', 'study'],
+    response: "We offer several industry-aligned programs at Murphism Academy:\n\n1. **B.Sc. in Animations & Multimedia** (3 Years Degree)\n2. **Diploma in Animations & Multimedia** (3 Years Diploma)\n3. **Graphic Design** (6 Months)\n4. **Website Development** (6 Months)\n5. **Video Editing & VFX** (6 Months)\n6. **3D Design & Animation** (6 Months)\n7. **AI Courses** (2 Months)\n8. **VFX Crash Course** (1 Month)\n9. **Special Short-Term Offer** (1.5 Months at ₹6,999)\n\nYou can also combine 2+ programs using the **Custom Career Builder** in the Courses section!"
   }
 ];
 
@@ -55,6 +63,12 @@ export async function POST(req) {
       return NextResponse.json({ message: "Hello! I'm Murphi, your Murphism Academy AI Guide. How can I help you today? Feel free to ask about our courses, degree programs, or career placement support!" });
     }
 
+    // Instant local response for direct academy FAQ / suggestion-pill queries (<5ms)
+    const directMatch = matchLocalFallback(userTextLower);
+    if (directMatch && userTextLower.length <= 80) {
+      return NextResponse.json({ message: directMatch });
+    }
+
     const apiKey = process.env.GEMINI_API_KEY;
 
     if (!apiKey) {
@@ -68,7 +82,7 @@ export async function POST(req) {
       filteredMessages = filteredMessages.slice(1);
     }
 
-    const geminiMessages = filteredMessages.map(msg => ({
+    const geminiMessages = filteredMessages.slice(-6).map(msg => ({
       role: msg.role === 'assistant' ? 'model' : 'user',
       parts: [{ text: msg.content }]
     }));
@@ -85,7 +99,7 @@ MURPHISM ACADEMY INFO SUMMARY:
 - Website Name: Murphism Academy
 - Tagline: Learn. Build. Get Placed. We morph you into industry-ready creators and innovators.
 - Highlights: Live Studio Briefs, 100% Placement & Job Assistance, Foreign Work Exposure (connections in UK, UAE, Singapore), Global Mentor Network.
-- Location/Admissions: Online & offline courses. Contact page available on the website.
+- Location/Admissions: Online & offline courses. Institute address: Murphism, 201, Second Floor, Vibrant Tower, Near Geeta Bhawan Square, Indore. Contact number: +91 9243295539. Contact page available on the website.
 
 COURSE CATALOG:
 1. Graphic Design:
@@ -116,13 +130,13 @@ COURSE CATALOG:
 Please keep your responses concise, professional, warm, and premium, matching the luxury theme of the academy.
 `;
 
-    // 1.5 Second timeout controller to fall back instantly if the network hangs
+    // 2.5 Second timeout controller to fall back smoothly if network hangs
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 1500);
+    const timeoutId = setTimeout(() => controller.abort(), 2500);
 
     try {
       const response = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`,
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
         {
           method: 'POST',
           headers: {
@@ -135,8 +149,9 @@ Please keep your responses concise, professional, warm, and premium, matching th
               parts: [{ text: systemInstruction }]
             },
             generationConfig: {
-              maxOutputTokens: 500,
+              maxOutputTokens: 350,
               temperature: 0.2,
+              thinkingConfig: { thinkingBudget: 0 },
             }
           }),
         }
@@ -165,14 +180,25 @@ Please keep your responses concise, professional, warm, and premium, matching th
   }
 }
 
+function matchesKeyword(query, keyword) {
+  const escaped = keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`\\b${escaped}\\b`, 'i').test(query);
+}
+
+function matchLocalFallback(query) {
+  if (!query) return null;
+  for (const fallback of LOCAL_FALLBACKS) {
+    if (fallback.keywords.some(keyword => matchesKeyword(query, keyword))) {
+      return fallback.response;
+    }
+  }
+  return null;
+}
+
 function getLocalResponse(query) {
   if (!query) {
     return "Hello! I'm Murphi, your Murphism Academy AI Guide. Ask me anything about our courses, fees, degree programs, or career placement support!";
   }
-  for (const fallback of LOCAL_FALLBACKS) {
-    if (fallback.keywords.some(keyword => query.includes(keyword))) {
-      return fallback.response;
-    }
-  }
-  return "I'm Murphi, the Murphism Academy AI. I can answer any questions you have about Graphic Design, Web Development, 3D Modelling, Animation, VFX, AI, and our B.Sc. Degree. What would you like to know about these fields or our programs?";
+  return matchLocalFallback(query) ||
+    "I'm Murphi, the Murphism Academy AI. I can answer any questions you have about Graphic Design, Web Development, 3D Modelling, Animation, VFX, AI, and our B.Sc. Degree. What would you like to know about these fields or our programs?";
 }
